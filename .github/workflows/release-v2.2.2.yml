@@ -10,8 +10,8 @@ jobs:
     steps:
       - name: Download installers
         run: |
-          curl -fL -o IDE-ascodex-2.2.2-linux-x86_64.AppImage https://ide.ascodex.com/demo/downloads/IDE-ascodex-2.2.2-linux-x86_64.AppImage
-          curl -fL -o IDE-ascodex-2.2.2-linux-amd64.deb https://ide.ascodex.com/demo/downloads/IDE-ascodex-2.2.2-linux-amd64.deb
+          curl -fL -o IDE-ascodex-2.2.2-linux-x86_64.AppImage https://ide.ascodex.com/downloads/IDE-ascodex-2.2.2-linux-x86_64.AppImage
+          curl -fL -o IDE-ascodex-2.2.2-linux-amd64.deb https://ide.ascodex.com/downloads/IDE-ascodex-2.2.2-linux-amd64.deb
           ls -lh
       - name: Create release
         env:
