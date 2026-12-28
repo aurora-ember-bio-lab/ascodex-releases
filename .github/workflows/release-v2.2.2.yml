@@ -1,0 +1,20 @@
+name: Release v2.2.2
+on:
+  push:
+    branches: [release-v2.2.2]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download installers
+        run: |
+          curl -fL -o IDE-ascodex-2.2.2-linux-x86_64.AppImage https://ide.ascodex.com/demo/downloads/IDE-ascodex-2.2.2-linux-x86_64.AppImage
+          curl -fL -o IDE-ascodex-2.2.2-linux-amd64.deb https://ide.ascodex.com/demo/downloads/IDE-ascodex-2.2.2-linux-amd64.deb
+          ls -lh
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v2.2.2 IDE-ascodex-2.2.2-linux-x86_64.AppImage IDE-ascodex-2.2.2-linux-amd64.deb --repo ${{ github.repository }} --title "IDE ascodex v2.2.2 (Linux)" --notes "IDE ascodex desktop 2.2.2 for Linux: AppImage and .deb. Web app: https://ide.ascodex.com" || gh release upload v2.2.2 IDE-ascodex-2.2.2-linux-x86_64.AppImage IDE-ascodex-2.2.2-linux-amd64.deb --repo ${{ github.repository }} --clobber
