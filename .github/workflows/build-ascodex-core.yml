@@ -1,0 +1,77 @@
+name: Build Ascodex Core (temporary host)
+
+# TEMPORARY: builds our Ascodex core binary from upstream
+# iOfficeAI/AionCore (Apache-2.0) until the aurora-ember-bio-lab/ascodex-core
+# fork repository exists. Then this workflow moves there and is removed here.
+# Baseline ref v0.2.2 = the version Ascodex production runs today.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Upstream AionCore ref to build"
+        required: true
+        default: "v0.2.2"
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-ascodex-core.yml"
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_HTTP_TIMEOUT: "600"
+  CARGO_NET_RETRY: "10"
+
+jobs:
+  build-linux-x64:
+    name: Build linux-x64
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out upstream AionCore
+        uses: actions/checkout@v4
+        with:
+          repository: iOfficeAI/AionCore
+          ref: ${{ inputs.ref || 'v0.2.2' }}
+          path: upstream
+
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.95.0"
+          targets: x86_64-unknown-linux-gnu
+
+      - name: Build release binary
+        working-directory: upstream
+        run: cargo build --release --locked --target x86_64-unknown-linux-gnu -p aionui-app
+
+      - name: Report version, size, sha256
+        working-directory: upstream
+        run: |
+          BIN="target/x86_64-unknown-linux-gnu/release/aioncore"
+          VERSION="$("$BIN" --version 2>/dev/null || echo unknown)"
+          SIZE=$(stat -c%s "$BIN")
+          SHA=$(sha256sum "$BIN" | cut -d' ' -f1)
+          {
+            echo "## Ascodex Core build (linux-x64, temporary host)"
+            echo ""
+            echo "| Key | Value |"
+            echo "|-----|-------|"
+            echo "| Upstream ref | \`${{ inputs.ref || 'v0.2.2' }}\` |"
+            echo "| Version | \`$VERSION\` |"
+            echo "| Size (bytes) | \`$SIZE\` |"
+            echo "| SHA-256 | \`$SHA\` |"
+            echo "| Production for comparison | \`aioncore 0.2.2, 113273640 bytes\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "version=$VERSION size=$SIZE sha256=$SHA"
+
+      - name: Upload binary artifact (short retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ascodex-core-linux-x64
+          path: upstream/target/x86_64-unknown-linux-gnu/release/aioncore
+          if-no-files-found: error
+          retention-days: 3
